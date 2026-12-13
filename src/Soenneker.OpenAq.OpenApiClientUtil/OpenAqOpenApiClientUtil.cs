@@ -18,9 +18,10 @@ public sealed class OpenAqOpenApiClientUtil : IOpenAqOpenApiClientUtil
 
     public OpenAqOpenApiClientUtil(IOpenAqOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<OpenAqOpenApiClient>(async token =>
+        _client = new AsyncSingleton<OpenAqOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IOpenAqOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
