@@ -14,6 +14,7 @@ namespace Soenneker.OpenAq.OpenApiClientUtil;
 /// <inheritdoc cref="IOpenAqOpenApiClientUtil" />
 public sealed class OpenAqOpenApiClientUtil : IOpenAqOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<OpenAqOpenApiClient> _client;
 
     public OpenAqOpenApiClientUtil(IOpenAqOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class OpenAqOpenApiClientUtil : IOpenAqOpenApiClientUtil
             var clientProvider = (IOpenAqOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             if (httpClient.BaseAddress is not null)
                 requestAdapter.BaseUrl = httpClient.BaseAddress.ToString().TrimEnd('/');
